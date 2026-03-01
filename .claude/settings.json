@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(row/Scripts/pip install matplotlib --quiet)",
+      "Bash(row/Scripts/python visualise.py)"
+    ]
+  }
+}

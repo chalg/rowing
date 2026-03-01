@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source row/Scripts/activate)",
+      "Bash(python -c \":*)",
+      "Bash(python parse_results.py)"
+    ]
+  }
+}
