@@ -24,7 +24,7 @@ RE_HEADER  = re.compile(r'^Place\s+Crew\s+Lane\s+(\d+m)\s+Margins', re.IGNORECAS
 RE_RESULT  = re.compile(
     r'^(\d+)\s+'                            # place
     r'(\d+\.\d+)\s+'                        # crew_id  e.g. 01.04
-    r'(.+?)\s+'                             # school + number  e.g. "Brisbane Grammar 13"
+    r'(.+?)\s*'                             # school + number  e.g. "Brisbane Grammar 13"
     r'\(([^)]+)\)\s+'                       # athletes  e.g. "Smith,Jones,c:Cox"
     r'(\d+)\s+'                             # lane
     r'(\d+:\d+\.\d+)\s+'                    # time
@@ -33,7 +33,7 @@ RE_RESULT  = re.compile(
 )
 RE_DNS     = re.compile(
     r'^(\d+\.\d+)\s+'                       # crew_id
-    r'(.+?)\s+'                             # school
+    r'(.+?)\s*'                             # school
     r'\(([^)]+)\)\s+'                       # athletes
     r'(\d+)\s+'                             # lane
     r'(DID NOT START|SCRATCHED|DNS|DNF|DSQ|DISQ)'
@@ -225,11 +225,14 @@ def parse_pdf(path: Path) -> list[dict]:
                 if in_results:
                     row = parse_result_line(line)
                     if row:
-                        division = current_division
-                        # GT PDFs have no Event headings; division is encoded
-                        # in the crew number suffix (e.g. "ACGS 12" -> div 12)
-                        if not has_event_headings and division is None:
+                        # PDFs without Event headings use the crew number suffix
+                        # as the authoritative division (e.g. "ACGS 12" -> div 12).
+                        # Race headings like "Division 1" or "Division 11 Division 1"
+                        # are program-order labels, not crew divisions, so ignore them.
+                        if not has_event_headings:
                             division = row['crew_number']
+                        else:
+                            division = current_division
                         row.update({
                             'regatta':   regatta_name,
                             'date':      regatta_date,
