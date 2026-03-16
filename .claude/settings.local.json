@@ -3,7 +3,8 @@
     "allow": [
       "Bash(source row/Scripts/activate)",
       "Bash(python -c \":*)",
-      "Bash(python parse_results.py)"
+      "Bash(python parse_results.py)",
+      "WebSearch"
     ]
   }
 }

@@ -25,7 +25,7 @@ RE_RESULT  = re.compile(
     r'^(\d+)\s+'                            # place
     r'(\d+\.\d+)\s+'                        # crew_id  e.g. 01.04
     r'(.+?)\s*'                             # school + number  e.g. "Brisbane Grammar 13"
-    r'\(([^)]+)\)\s+'                       # athletes  e.g. "Smith,Jones,c:Cox"
+    r'\(([^)]+)\)\s*'                       # athletes  e.g. "Smith,Jones,c:Cox"
     r'(\d+)\s+'                             # lane
     r'(\d+:\d+\.\d+)\s+'                    # time
     r'([\d.]+)\s+'                          # margin

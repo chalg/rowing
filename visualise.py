@@ -24,7 +24,7 @@ DISTANCE  = '1000m'
 
 # Regattas to exclude entirely (substring match)
 EXCLUDE_REGATTAS = [
-    'Brisbane Grammar',   # 1000m heats only; finals were 500m so not comparable
+    # 'Brisbane Grammar',   # 1000m heats only; finals were 500m so not comparable
 ]
 
 # Races to exclude entirely: (regatta substring, race_number)
@@ -34,7 +34,7 @@ EXCLUDE_RACES = [
 
 # Set False when heats and finals were different distances (e.g. 500m finals
 # after 1000m heats) — all dots will use a single neutral colour instead.
-CLASSIFY_RACE_TYPE = True
+CLASSIFY_RACE_TYPE = False
 
 # Drop any result whose time exceeds this multiple of the group median
 # (groups by regatta + event + division + distance)
@@ -112,6 +112,16 @@ rows = [
     if r['secs'] <= group_median[(r['regatta'], r['event'], r['division'], r['distance'])]
                    * OUTLIER_THRESHOLD
 ]
+
+# For each (regatta, event, division), the "1" label is shown only on the
+# highest-numbered race that has a place=1 result — that is the best final.
+top_race: dict[tuple, int] = {}
+for r in rows:
+    if r['place'] == '1':
+        key = (r['regatta'], r['event'], r['division'])
+        rn  = int(r['race_number'])
+        if key not in top_race or rn > top_race[key]:
+            top_race[key] = rn
 
 # ── School order: by median time of the focus division ───────────────────────
 
@@ -204,7 +214,8 @@ for ax, regatta in zip(axes, regattas_ordered):
                     ax.scatter(x, y,
                                marker=marker, s=size, color=col,
                                zorder=3, linewidths=0.4, edgecolors='white')
-                    if r['place'] == '1':
+                    key = (r['regatta'], r['event'], r['division'])
+                    if r['place'] == '1' and int(r['race_number']) == top_race.get(key, -1):
                         ax.annotate('1', (x, y),
                                     xytext=(0, 5), textcoords='offset points',
                                     ha='center', va='bottom',
