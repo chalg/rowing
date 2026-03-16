@@ -428,3 +428,9 @@ out_dir.mkdir(parents=True, exist_ok=True)
 out_file = out_dir / 'interactive.html'
 out_file.write_text(html, encoding='utf-8')
 print(f'\nSaved -> {out_file}')
+
+# Keep GitHub Pages copy in sync
+docs_file = base / 'docs' / 'index.html'
+docs_file.parent.mkdir(parents=True, exist_ok=True)
+docs_file.write_text(html, encoding='utf-8')
+print(f'Synced -> {docs_file}')
